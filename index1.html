@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador Semanal 2026</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .nav-buttons button, .nav-buttons select {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .nav-buttons button {
+            background: white;
+            color: #764ba2;
+        }
+        .nav-buttons button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .nav-buttons select {
+            background: white;
+            color: #764ba2;
+            min-width: 150px;
+        }
+        .week-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .week-header {
+            background: linear-gradient(90deg, #a23b72, #c94b7c);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .week-header h2 {
+            font-size: 1.2rem;
+        }
+        .week-dates {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .days-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e0e0e0;
+        }
+        @media (max-width: 768px) {
+            .days-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 480px) {
+            .days-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .day-card {
+            background: white;
+            padding: 15px;
+            min-height: 150px;
+        }
+        .day-card.weekday {
+            background: #e8f4fd;
+        }
+        .day-card.weekend {
+            background: #fff3e0;
+        }
+        .day-card.friday {
+            background: #fce4ec;
+        }
+        .day-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .day-date {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+        .day-card.weekend .day-date,
+        .day-card.friday .day-date {
+            color: #e65100;
+        }
+        .task-input {
+            width: 100%;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        .task-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            border-style: solid;
+        }
+        .category-labels {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .category-label {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .category-label.weekday {
+            background: #e8f4fd;
+            color: #1976d2;
+        }
+        .category-label.weekend {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+        .save-indicator.show {
+            opacity: 1;
+        }
+        .current-week {
+            border: 3px solid #4caf50;
+        }
+        .export-btn {
+            background: #4caf50 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Planificador Semanal 2026</h1>
+            <div class="category-labels">
+                <span class="category-label weekday">Lun-Jue: Entre semana</span>
+                <span class="category-label weekend">Vie-Dom: Fin de semana</span>
+            </div>
+            <div class="nav-buttons">
+                <button onclick="goToCurrentWeek()">📍 Semana Actual</button>
+                <select id="weekSelector" onchange="goToWeek(this.value)">
+                    <!-- Se llena con JavaScript -->
+                </select>
+                <button onclick="exportData()" class="export-btn">💾 Exportar</button>
+                <button onclick="importData()">📂 Importar</button>
+            </div>
+        </header>
+        <div id="weeksContainer"></div>
+    </div>
+    <div class="save-indicator" id="saveIndicator">✓ Guardado</div>
+    <input type="file" id="fileInput" style="display:none" accept=".json" onchange="handleFileImport(event)">
+
+    <script>
+        const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        let weeksData = {};
+        let saveTimeout;
+
+        function getWeeksOf2026() {
+            const weeks = [];
+            let date = new Date(2026, 0, 1);
+            
+            // Encontrar primer lunes
+            while (date.getDay() !== 1) {
+                date.setDate(date.getDate() + 1);
+            }
+            
+            let weekNum = 1;
+            while (date.getFullYear() <= 2026 || (date.getFullYear() === 2027 && date.getMonth() === 0 && date.getDate() <= 4)) {
+                const weekDays = [];
+                for (let i = 0; i < 7; i++) {
+                    const dayDate = new Date(date);
+                    dayDate.setDate(date.getDate() + i);
+                    weekDays.push({
+                        date: dayDate,
+                        dayName: dayNames[i],
+                        isWeekend: i >= 4 // Viernes, Sábado, Domingo
+                    });
+                }
+                weeks.push({
+                    weekNum,
+                    days: weekDays,
+                    startDate: new Date(date),
+                    endDate: weekDays[6].date
+                });
+                date.setDate(date.getDate() + 7);
+                weekNum++;
+                if (weekNum > 53) break;
+            }
+            return weeks;
+        }
+
+        function formatDate(date) {
+            return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}`;
+        }
+
+        function isCurrentWeek(week) {
+            const today = new Date();
+            return today >= week.startDate && today <= week.endDate;
+        }
+
+        function renderWeeks() {
+            const container = document.getElementById('weeksContainer');
+            const selector = document.getElementById('weekSelector');
+            const weeks = getWeeksOf2026();
+            
+            selector.innerHTML = weeks.map(w => 
+                `<option value="${w.weekNum}">Semana ${w.weekNum} (${formatDate(w.startDate)} - ${formatDate(w.endDate)})</option>`
+            ).join('');
+            
+            container.innerHTML = weeks.map(week => `
+                <div class="week-card ${isCurrentWeek(week) ? 'current-week' : ''}" id="week-${week.weekNum}">
+                    <div class="week-header">
+                        <h2>Semana ${week.weekNum}</h2>
+                        <span class="week-dates">${formatDate(week.startDate)} - ${formatDate(week.endDate)}</span>
+                    </div>
+                    <div class="days-container">
+                        ${week.days.map((day, idx) => `
+                            <div class="day-card ${idx < 4 ? 'weekday' : (idx === 4 ? 'friday' : 'weekend')}">
+                                <div class="day-name">${day.dayName}</div>
+                                <div class="day-date">${day.date.getDate()}</div>
+                                <textarea 
+                                    class="task-input" 
+                                    placeholder="Tareas..."
+                                    data-week="${week.weekNum}"
+                                    data-day="${idx}"
+                                    oninput="saveTask(this)"
+                                >${weeksData[`${week.weekNum}-${idx}`] || ''}</textarea>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveTask(textarea) {
+            const key = `${textarea.dataset.week}-${textarea.dataset.day}`;
+            weeksData[key] = textarea.value;
+            
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                localStorage.setItem('planificador2026', JSON.stringify(weeksData));
+                showSaveIndicator();
+            }, 500);
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 1500);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('planificador2026');
+            if (saved) {
+                weeksData = JSON.parse(saved);
+            }
+        }
+
+        function goToWeek(weekNum) {
+            const element = document.getElementById(`week-${weekNum}`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function goToCurrentWeek() {
+            const weeks = getWeeksOf2026();
+            const today = new Date();
+            const currentWeek = weeks.find(w => today >= w.startDate && today <= w.endDate);
+            if (currentWeek) {
+                goToWeek(currentWeek.weekNum);
+                document.getElementById('weekSelector').value = currentWeek.weekNum;
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(weeksData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'planificador_2026_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        weeksData = JSON.parse(e.target.result);
+                        localStorage.setItem('planificador2026', JSON.stringify(weeksData));
+                        renderWeeks();
+                        alert('✅ Datos importados correctamente');
+                    } catch (err) {
+                        alert('❌ Error al importar el archivo');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Inicializar
+        loadData();
+        renderWeeks();
+        
+        // Ir a semana actual al cargar
+        setTimeout(goToCurrentWeek, 100);
+    </script>
+</body>
+</html>
